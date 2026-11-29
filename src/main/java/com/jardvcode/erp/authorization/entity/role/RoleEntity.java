@@ -3,7 +3,7 @@ package com.jardvcode.erp.authorization.entity.role;
 import com.jardvcode.erp.authorization.entity.permission.PermissionEntity;
 import jakarta.persistence.*;
 
-import java.util.List;
+import java.util.*;
 
 @Entity
 @Table(name = "roles")
@@ -16,13 +16,13 @@ public class RoleEntity {
     @Column(name = "name")
     private String name;
 
-    @OneToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "role_permissions",
             joinColumns = @JoinColumn(name = "role_id"),
             inverseJoinColumns = @JoinColumn(name = "permission_id")
     )
-    private List<PermissionEntity> permissions;
+    private Set<PermissionEntity> permissions = new HashSet<>();
 
     public static RoleEntity create(Long id, String name) {
         RoleEntity entity = new RoleEntity();
@@ -37,12 +37,12 @@ public class RoleEntity {
         this.name = name;
     }
 
-    public void assignPermissions(List<Long> permissionIds) {
-        List<PermissionEntity> permissions = permissionIds.stream()
-                .map(PermissionEntity::withId)
-                .toList();
+    public void assignPermissions(List<Long> incomingPermissions) {
+        Set<Long> permissionsToAssign = new HashSet<>(incomingPermissions);
 
-        this.permissions = permissions;
+        this.permissions.removeIf(permission -> !permissionsToAssign.remove(permission.getId()));
+
+        permissionsToAssign.forEach(id -> this.permissions.add(PermissionEntity.withId(id)));
     }
 
     public Long getId() {
@@ -61,11 +61,11 @@ public class RoleEntity {
         this.name = name;
     }
 
-    public List<PermissionEntity> getPermissions() {
+    public Set<PermissionEntity> getPermissions() {
         return permissions;
     }
 
-    public void setPermissions(List<PermissionEntity> permissions) {
+    public void setPermissions(Set<PermissionEntity> permissions) {
         this.permissions = permissions;
     }
 

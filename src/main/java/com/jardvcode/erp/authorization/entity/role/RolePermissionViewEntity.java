@@ -32,6 +32,9 @@ public class RolePermissionViewEntity {
     @Column(name = "full_path")
     private String fullPath;
 
+    @Column(name = "enabled")
+    private Boolean enabled;
+
     public Long getId() {
         return id;
     }
@@ -86,6 +89,14 @@ public class RolePermissionViewEntity {
 
     public void setFullPath(String fullPath) {
         this.fullPath = fullPath;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
     }
 
 }

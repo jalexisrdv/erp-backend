@@ -92,18 +92,28 @@ WITH RECURSIVE module_tree AS (
     	app_modules submodule
     JOIN
     	module_tree tree ON submodule.parent_id = tree.id
+),
+active_role_modules AS (
+    SELECT DISTINCT
+        role_permission.role_id,
+        permission.module_id
+    FROM
+        role_permissions role_permission
+        JOIN permissions permission ON role_permission.permission_id = permission.id
 )
 SELECT
     permission.id,
     permission.module_id,
-    role_permission.role_id,
+    active_role_modules.role_id,
     permission.code,
     permission.name,
     permission.description,
-    tree.full_path
+    tree.full_path,
+    (role_permission.permission_id IS NOT NULL) AS enabled
 FROM
-	permissions permission
-JOIN
-	module_tree tree ON permission.module_id = tree.id
-JOIN
-	role_permissions role_permission ON permission.id = role_permission.permission_id;
+    active_role_modules active_role_modules
+    JOIN permissions permission ON active_role_modules.module_id = permission.module_id
+    JOIN module_tree tree ON permission.module_id = tree.id
+    LEFT JOIN role_permissions role_permission
+        ON permission.id = role_permission.permission_id
+        AND role_permission.role_id = active_role_modules.role_id;

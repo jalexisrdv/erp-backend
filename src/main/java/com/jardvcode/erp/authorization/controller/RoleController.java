@@ -1,5 +1,6 @@
 package com.jardvcode.erp.authorization.controller;
 
+import com.jardvcode.erp.authorization.dto.permission.PermissionGroupDTO;
 import com.jardvcode.erp.authorization.dto.role.PermissionDTO;
 import com.jardvcode.erp.authorization.dto.role.RoleDTO;
 import com.jardvcode.erp.authorization.service.RoleCrud;
@@ -43,8 +44,8 @@ public final class RoleController {
     }
 
     @GetMapping(value = "{id}/permissions")
-    public ResponseEntity<ResponseWrapper<List<PermissionDTO>>> findPermissionsByRoleId(@PathVariable Long id) {
-        return ResponseWrapper.ok(PermissionDTO.fromEntities(crud.findPermissionsByRoleId(id)));
+    public ResponseEntity<ResponseWrapper<List<PermissionGroupDTO>>> findPermissionsByRoleId(@PathVariable Long id) {
+        return ResponseWrapper.ok(PermissionGroupDTO.fromRolePermissionEntities(crud.findPermissionsByRoleId(id)));
     }
 
     @GetMapping(value = "/all")

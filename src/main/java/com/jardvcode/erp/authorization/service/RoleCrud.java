@@ -103,7 +103,7 @@ public class RoleCrud {
         } catch(DomainError e) {
             LOG.info(e.getMessage(), e);
             throw e;
-        } catch(Exception e) {
+        } catch (Exception e) {
             LOG.error(e.getMessage(), e);
             throw e;
         }
