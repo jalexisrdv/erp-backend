@@ -67,6 +67,74 @@ INSERT INTO users (id, first_name, middle_name, last_name, second_last_name, pho
 
 INSERT INTO user_roles (user_id, role_id) VALUES (1, 1);
 
+INSERT INTO item_categories (id, name) VALUES
+(1, 'Lubricantes'),
+(2, 'Refrigerantes'),
+(3, 'Aditivos'),
+(4, 'Filtros'),
+(5, 'Frenos'),
+(6, 'Neumáticos'),
+(7, 'Suspensión'),
+(8, 'Sistema Eléctrico'),
+(9, 'Iluminación'),
+(10, 'Seguridad');
+
+INSERT INTO inventory (
+    id, item_category_id, item_code, item_name, minimum_stock,
+    entry_count, pending_entry_count, output_count, reserved_output_count, created_by
+) VALUES
+(1, 1, 'LUB-15W40-01', 'Aceite Sintético para Motor Diésel 15W-40 (Litros)', 100, 450, 0, 0, 0, 1),
+(2, 1, 'LUB-GRA-02', 'Grasa de Litio Extrema Presión para Quinta Rueda (Kg)', 20, 60, 0, 0, 0, 1),
+(3, 2, 'REF-ANT-01', 'Anticongelante Concentrado Uso Pesado (Litros)', 40, 80, 0, 0, 0, 1),
+(4, 2, 'REF-AGU-02', 'Agua Desmineralizada para Radiador (Litros)', 30, 70, 0, 0, 0, 1),
+(5, 3, 'ADI-UREA-01', 'Urea Automotriz DEF / AdBlue (Litros)', 150, 600, 0, 0, 0, 1),
+(6, 3, 'ADI-DIE-02', 'Aditivo Limpiador de Inyectores Diésel (Botella 1L)', 10, 25, 0, 0, 0, 1),
+(7, 4, 'FIL-ACE-01', 'Filtro de Aceite Blindado para Motor de Carga', 10, 30, 0, 0, 0, 1),
+(8, 4, 'FIL-DIE-02', 'Filtro Separador de Agua y Diésel', 8, 20, 0, 0, 0, 1),
+(9, 4, 'FIL-AIR-03', 'Filtro de Aire Primario de Alto Flujo', 6, 15, 0, 0, 0, 1),
+(10, 5, 'FRE-BAL-01', 'Juego de Balatas Delanteras de Servicio Pesado', 4, 12, 0, 0, 0, 1),
+(11, 5, 'FRE-LIQ-02', 'Líquido de Frenos DOT 4 (Botella 1 Litro)', 12, 25, 0, 0, 0, 1),
+(12, 6, 'NEU-295-01', 'Llanta Radial 295/80 R22.5 Toda Posición', 6, 20, 0, 0, 0, 1),
+(13, 6, 'NEU-VAL-02', 'Válvula de Inflado Metálica Alta Presión', 20, 50, 0, 0, 0, 1),
+(14, 7, 'SUS-AMO-01', 'Amortiguador Hidráulico Trasero de Carga', 4, 10, 0, 0, 0, 1),
+(15, 7, 'SUS-BOL-02', 'Bolsa de Aire para Suspensión Neumática', 2, 6, 0, 0, 0, 1),
+(16, 8, 'ELE-BAT-01', 'Batería AGM 12V 1000 CCA Servicio Pesado', 3, 8, 0, 0, 1, 1),
+(17, 8, 'ELE-FUS-02', 'Kit de Fusibles Automotrices Blade (50 pzas)', 5, 15, 0, 0, 0, 1),
+(18, 9, 'ILU-FOC-01', 'Foco LED H4 Alta/Baja 12V-24V', 10, 24, 0, 0, 2, 1),
+(19, 9, 'ILU-PLA-02', 'Plafón LED Lateral Ámbar de Demarcación', 8, 20, 0, 0, 0, 1),
+(20, 10, 'SEG-EXT-01', 'Extintor Polvo Químico Seco ABC 6 kg Certificado', 5, 15, 0, 0, 0, 1),
+(21, 10, 'SEG-TRI-02', 'Kit de Triángulos Reflejantes de Emergencia (3 pzas)', 5, 12, 0, 0, 0, 1);
+
+INSERT INTO inventory_movements (
+    inventory_id, type, quantity, document_url, output_reason, status, created_by, reviewed_by, reviewed_at
+) VALUES
+(16, 'OUTBOUND', 1, NULL, 'Reemplazo de batería descargada en unidad Tractocamión T-102', 'PENDING', 1, NULL, NULL),
+(18, 'OUTBOUND', 2, NULL, 'Cambio de foco delantero izquierdo y derecho unidad Tractocamión T-104', 'PENDING', 1, NULL, NULL),
+(1, 'INBOUND', 350, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(1, 'INBOUND', 100, 'https://ejemplo.com', NULL, 'APPROVED', 1, 1, NOW()),
+(2, 'INBOUND', 60, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(3, 'INBOUND', 80, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(4, 'INBOUND', 70, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(5, 'INBOUND', 400, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(5, 'INBOUND', 200, 'https://ejemplo.com', NULL, 'APPROVED', 1, 1, NOW()),
+(6, 'INBOUND', 25, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(7, 'INBOUND', 30, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(8, 'INBOUND', 20, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(9, 'INBOUND', 15, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(10, 'INBOUND', 12, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(11, 'INBOUND', 25, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(12, 'INBOUND', 16, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(12, 'INBOUND', 4, 'https://ejemplo.com', NULL, 'APPROVED', 1, 1, NOW()),
+(13, 'INBOUND', 50, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(14, 'INBOUND', 10, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(15, 'INBOUND', 6, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(16, 'INBOUND', 8, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(17, 'INBOUND', 15, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(18, 'INBOUND', 24, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(19, 'INBOUND', 20, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(20, 'INBOUND', 15, NULL, NULL, 'APPROVED', 1, 1, NOW()),
+(21, 'INBOUND', 12, NULL, NULL, 'APPROVED', 1, 1, NOW());
+
 INSERT INTO checklist_templates (name) VALUES ('Formato para servicios A y C (BASICO)');
 
 INSERT INTO checklist_sections (id, template_id, name, position) VALUES
