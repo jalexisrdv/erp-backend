@@ -12,6 +12,7 @@ public record OutputMovementRequestDTO(
         Long itemId,
         Long quantity,
         String reason,
+        Long folio,
         MultipartFile document
 ) {
     private final static Logger LOG = LoggerFactory.getLogger(OutputMovementRequestDTO.class);

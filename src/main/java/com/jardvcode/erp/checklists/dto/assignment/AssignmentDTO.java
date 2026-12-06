@@ -6,6 +6,7 @@ import com.jardvcode.erp.checklists.entity.assignment.AssignmentEntity;
 
 public record AssignmentDTO(
         Long id,
+        Long folio,
         TemplateDTO template,
         Integer unitNumber,
         OperatorDTO operator,
@@ -21,6 +22,7 @@ public record AssignmentDTO(
     public static AssignmentDTO fromEntity(AssignmentEntity entity) {
         return new AssignmentDTO(
                 entity.getId(),
+                entity.getFolio(),
                 new TemplateDTO(
                         entity.getTemplateId(),
                         entity.getTemplateName()

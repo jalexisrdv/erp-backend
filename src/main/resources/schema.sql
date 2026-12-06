@@ -126,66 +126,6 @@ CREATE TABLE item_categories (
         UNIQUE (name)
 );
 
-CREATE TABLE inventory (
-    id SERIAL PRIMARY KEY,
-    item_category_id INT NOT NULL,
-    item_code VARCHAR(50) NOT NULL,
-    item_name TEXT,
-    minimum_stock NUMERIC(10,2) DEFAULT 0,
-    entry_count NUMERIC(10,2) DEFAULT 0 NOT NULL CHECK (entry_count >= 0),
-    pending_entry_count NUMERIC(10,2) DEFAULT 0 NOT NULL CHECK (pending_entry_count >= 0),
-    output_count NUMERIC(10,2) DEFAULT 0 NOT NULL CHECK (output_count >= 0),
-    reserved_output_count NUMERIC(10,2) DEFAULT 0 NOT NULL CHECK (reserved_output_count >= 0),
-    created_by INT,
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_by INT,
-    updated_at TIMESTAMP,
-
-    CONSTRAINT uq_inventory_item_code
-        UNIQUE (item_code),
-
-    CONSTRAINT fk_inventory_users_created_by
-        FOREIGN KEY (created_by)
-        REFERENCES users(id),
-
-    CONSTRAINT fk_inventory_users_updated_by
-        FOREIGN KEY (updated_by)
-        REFERENCES users(id)
-);
-
-CREATE TABLE inventory_movements (
-    id SERIAL PRIMARY KEY,
-    inventory_id INT NOT NULL,
-    type VARCHAR(20) NOT NULL CHECK (type IN ('INBOUND', 'OUTBOUND')),
-    quantity NUMERIC(10,2) DEFAULT 0 NOT NULL CHECK (quantity >= 0),
-    document_url TEXT,
-    output_reason TEXT,
-    status VARCHAR(20) NOT NULL CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
-    rejected_reason TEXT,
-    created_by INT,
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_by INT,
-    updated_at TIMESTAMP,
-    reviewed_by INT,
-    reviewed_at TIMESTAMP,
-
-    CONSTRAINT fk_inventory_movements_inventory
-        FOREIGN KEY (inventory_id)
-        REFERENCES inventory(id),
-
-    CONSTRAINT fk_inventory_movements_users_created_by
-        FOREIGN KEY (created_by)
-        REFERENCES users(id),
-
-    CONSTRAINT fk_inventory_movements_users_updated_by
-        FOREIGN KEY (updated_by)
-        REFERENCES users(id),
-
-    CONSTRAINT fk_inventory_movements_users_reviewed_by
-        FOREIGN KEY (reviewed_by)
-        REFERENCES users(id)
-);
-
 CREATE TABLE checklist_templates (
     id SERIAL PRIMARY KEY,
     name VARCHAR(1000) NOT NULL,
@@ -234,6 +174,7 @@ CREATE TABLE checklist_items (
 
 CREATE TABLE checklist_assignments (
     id SERIAL PRIMARY KEY,
+    folio INT NOT NULL,
     template_id INT NOT NULL,
     template_name VARCHAR(1000) NOT NULL,
     unit_number INT NOT NULL,
@@ -310,6 +251,76 @@ CREATE TABLE assignment_responses (
         FOREIGN KEY (item_id)
         REFERENCES assignment_items (id)
         ON DELETE CASCADE
+);
+
+CREATE TABLE inventory (
+    id SERIAL PRIMARY KEY,
+    item_category_id INT NOT NULL,
+    item_code VARCHAR(50) NOT NULL,
+    item_name TEXT,
+    minimum_stock NUMERIC(10,2) DEFAULT 0,
+    entry_count NUMERIC(10,2) DEFAULT 0 NOT NULL CHECK (entry_count >= 0),
+    pending_entry_count NUMERIC(10,2) DEFAULT 0 NOT NULL CHECK (pending_entry_count >= 0),
+    output_count NUMERIC(10,2) DEFAULT 0 NOT NULL CHECK (output_count >= 0),
+    reserved_output_count NUMERIC(10,2) DEFAULT 0 NOT NULL CHECK (reserved_output_count >= 0),
+    created_by INT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_by INT,
+    updated_at TIMESTAMP,
+
+    CONSTRAINT uq_inventory_item_code
+        UNIQUE (item_code),
+
+    CONSTRAINT fk_inventory_users_created_by
+        FOREIGN KEY (created_by)
+        REFERENCES users(id),
+
+    CONSTRAINT fk_inventory_users_updated_by
+        FOREIGN KEY (updated_by)
+        REFERENCES users(id)
+);
+
+CREATE TABLE inventory_movements (
+    id SERIAL PRIMARY KEY,
+    inventory_id INT NOT NULL,
+    assignment_id INT,
+    type VARCHAR(20) NOT NULL CHECK (type IN ('INBOUND', 'OUTBOUND')),
+    quantity NUMERIC(10,2) DEFAULT 0 NOT NULL CHECK (quantity >= 0),
+    document_url TEXT,
+    output_reason TEXT,
+    status VARCHAR(20) NOT NULL CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+    rejected_reason TEXT,
+    created_by INT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_by INT,
+    updated_at TIMESTAMP,
+    reviewed_by INT,
+    reviewed_at TIMESTAMP,
+
+    CONSTRAINT fk_inventory_movements_inventory
+        FOREIGN KEY (inventory_id)
+        REFERENCES inventory(id),
+
+    CONSTRAINT fk_inventory_movements_checklist_assignment
+            FOREIGN KEY (assignment_id)
+            REFERENCES checklist_assignments(id),
+
+    CONSTRAINT fk_inventory_movements_users_created_by
+        FOREIGN KEY (created_by)
+        REFERENCES users(id),
+
+    CONSTRAINT fk_inventory_movements_users_updated_by
+        FOREIGN KEY (updated_by)
+        REFERENCES users(id),
+
+    CONSTRAINT fk_inventory_movements_users_reviewed_by
+        FOREIGN KEY (reviewed_by)
+        REFERENCES users(id),
+
+    CONSTRAINT ck_outbound_assignment CHECK(
+        (type = 'OUTBOUND' AND assignment_id IS NOT NULL) OR
+        (type = 'INBOUND' AND assignment_id IS NULL)
+    )
 );
 
 CREATE TABLE bot_users (

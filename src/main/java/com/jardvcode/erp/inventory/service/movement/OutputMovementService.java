@@ -1,6 +1,8 @@
 package com.jardvcode.erp.inventory.service.movement;
 
 import com.jardvcode.erp.authentication.service.AuthenticatedUserProvider;
+import com.jardvcode.erp.checklists.entity.assignment.AssignmentEntity;
+import com.jardvcode.erp.checklists.repository.assignment.AssigmentRepository;
 import com.jardvcode.erp.filestorage.service.S3FileStorage;
 import com.jardvcode.erp.inventory.dto.ApproveMovementRequestDTO;
 import com.jardvcode.erp.inventory.dto.OutputMovementRequestDTO;
@@ -9,6 +11,7 @@ import com.jardvcode.erp.inventory.entity.InventoryEntity;
 import com.jardvcode.erp.inventory.entity.MovementEntity;
 import com.jardvcode.erp.inventory.exception.inventory.InsufficientStockException;
 import com.jardvcode.erp.inventory.exception.inventory.ItemDoesNotExistException;
+import com.jardvcode.erp.inventory.exception.movement.AssignmentFolioNotFoundException;
 import com.jardvcode.erp.inventory.exception.movement.MovementDoesNotExistException;
 import com.jardvcode.erp.inventory.repository.InventoryMovementRepository;
 import com.jardvcode.erp.inventory.repository.InventoryRepository;
@@ -28,13 +31,15 @@ public class OutputMovementService {
 
     private final InventoryRepository inventoryRepository;
     private final InventoryMovementRepository movementRepository;
+    private final AssigmentRepository assigmentRepository;
     private final AuthenticatedUserProvider userProvider;
     private final EntityManager entityManager;
     private final S3FileStorage fileStorage;
 
-    public OutputMovementService(InventoryRepository inventoryRepository, InventoryMovementRepository movementRepository, AuthenticatedUserProvider userProvider, EntityManager entityManager, S3FileStorage fileStorage) {
+    public OutputMovementService(InventoryRepository inventoryRepository, InventoryMovementRepository movementRepository, AssigmentRepository assigmentRepository, AuthenticatedUserProvider userProvider, EntityManager entityManager, S3FileStorage fileStorage) {
         this.inventoryRepository = inventoryRepository;
         this.movementRepository = movementRepository;
+        this.assigmentRepository = assigmentRepository;
         this.userProvider = userProvider;
         this.entityManager = entityManager;
         this.fileStorage = fileStorage;
@@ -42,6 +47,9 @@ public class OutputMovementService {
 
     public MovementEntity create(OutputMovementRequestDTO dto) {
         try {
+            AssignmentEntity assignment = assigmentRepository.findByFolio(dto.folio())
+                    .orElseThrow(() -> new AssignmentFolioNotFoundException(DomainErrorType.CONFLICT, dto.folio()));
+
             String documentName = dto.documentName();
             byte[] documentBytes = dto.documentBytes();
 
@@ -62,6 +70,7 @@ public class OutputMovementService {
 
             MovementEntity movement = MovementEntity.createOutput(
                     dto.itemId(),
+                    assignment.getId(),
                     dto.quantity(),
                     dto.reason(),
                     documentUrl,

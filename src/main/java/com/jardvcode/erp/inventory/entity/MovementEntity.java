@@ -1,5 +1,6 @@
 package com.jardvcode.erp.inventory.entity;
 
+import com.jardvcode.erp.checklists.entity.assignment.AssignmentEntity;
 import com.jardvcode.erp.inventory.domain.MovementEnum;
 import com.jardvcode.erp.inventory.domain.StatusEnum;
 import com.jardvcode.erp.inventory.exception.inventory.InsufficientReservedStockException;
@@ -22,6 +23,10 @@ public final class MovementEntity {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "inventory_id")
     private InventoryEntity item;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "assignment_id")
+    private AssignmentEntity assignment;
 
     @Column(name = "type")
     @Enumerated(EnumType.STRING)
@@ -126,7 +131,7 @@ public final class MovementEntity {
         reviewedAt = LocalDateTime.now();
     }
 
-    public static MovementEntity createOutput(Long itemId, Long quantity, String reason, String documentUrl, Long userId) {
+    public static MovementEntity createOutput(Long itemId, Long assignmentId, Long quantity, String reason, String documentUrl, Long userId) {
         if(quantity <= 0) {
             throw new InvalidQuantityException();
         }
@@ -142,12 +147,16 @@ public final class MovementEntity {
         InventoryEntity item = new InventoryEntity();
         item.setId(itemId);
 
+        AssignmentEntity assignment = new AssignmentEntity();
+        assignment.setId(assignmentId);
+
         UserEntity user = new UserEntity();
         user.setId(userId);
 
         MovementEntity entity = new MovementEntity();
 
         entity.item = item;
+        entity.assignment = assignment;
         entity.type = MovementEnum.OUTBOUND;
         entity.quantity = quantity;
         entity.outputReason = reason;
@@ -283,6 +292,14 @@ public final class MovementEntity {
 
     public void setItem(InventoryEntity item) {
         this.item = item;
+    }
+
+    public AssignmentEntity getAssignment() {
+        return assignment;
+    }
+
+    public void setAssignment(AssignmentEntity assignment) {
+        this.assignment = assignment;
     }
 
     public MovementEnum getType() {

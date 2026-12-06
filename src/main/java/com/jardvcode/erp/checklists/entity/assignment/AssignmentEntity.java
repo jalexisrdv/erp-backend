@@ -21,6 +21,9 @@ public final class AssignmentEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "folio")
+    private Long folio;
+
     @Column(name = "template_id")
     private Long templateId;
 
@@ -160,6 +163,14 @@ public final class AssignmentEntity {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getFolio() {
+        return folio;
+    }
+
+    public void setFolio(Long folio) {
+        this.folio = folio;
     }
 
     public Long getTemplateId() {

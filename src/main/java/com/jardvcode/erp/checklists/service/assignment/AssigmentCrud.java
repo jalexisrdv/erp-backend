@@ -38,12 +38,14 @@ public class AssigmentCrud {
     private final AssigmentRepository assignmentRepository;
     private final TemplateRepository templateRepository;
     private final UserRepository userRepository;
+    private final AssignmentFolioGenerator assignmentFolioGenerator;
     private final ChecklistAssignmentInitializer checklistAssignmentInitializer;
 
-    public AssigmentCrud(AssigmentRepository assignmentRepository, TemplateRepository templateRepository, UserRepository userRepository, ChecklistAssignmentInitializer checklistAssignmentInitializer) {
+    public AssigmentCrud(AssigmentRepository assignmentRepository, TemplateRepository templateRepository, UserRepository userRepository, AssignmentFolioGenerator assignmentFolioGenerator, ChecklistAssignmentInitializer checklistAssignmentInitializer) {
         this.assignmentRepository = assignmentRepository;
         this.templateRepository = templateRepository;
         this.userRepository = userRepository;
+        this.assignmentFolioGenerator = assignmentFolioGenerator;
         this.checklistAssignmentInitializer = checklistAssignmentInitializer;
     }
 
@@ -77,7 +79,12 @@ public class AssigmentCrud {
                     dto.timeOut()
             );
 
-            assignmentRepository.save(assignment);
+            assignmentFolioGenerator.executeWithFolio((folio) -> {
+                assignment.setFolio(folio);
+
+                return assignmentRepository.saveAndFlush(assignment);
+            });
+
             checklistAssignmentInitializer.initialize(template.getId(), assignment.getId());
 
             return assignment;

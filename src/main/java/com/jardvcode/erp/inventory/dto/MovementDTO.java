@@ -2,6 +2,7 @@ package com.jardvcode.erp.inventory.dto;
 
 import com.jardvcode.erp.inventory.domain.MovementEnum;
 import com.jardvcode.erp.inventory.domain.StatusEnum;
+import com.jardvcode.erp.inventory.dto.assignment.AssignmentDTO;
 import com.jardvcode.erp.inventory.entity.MovementEntity;
 
 import java.time.LocalDateTime;
@@ -9,6 +10,7 @@ import java.time.LocalDateTime;
 public record MovementDTO(
         Long id,
         InventoryDTO item,
+        AssignmentDTO assignment,
         MovementEnum movement,
         Long quantity,
         String invoiceUrl,
@@ -27,6 +29,7 @@ public record MovementDTO(
         return new MovementDTO(
                 entity.getId(),
                 InventoryDTO.fromEntity(entity.getItem()),
+                entity.getAssignment() == null ? null: AssignmentDTO.fromEntity(entity.getAssignment()),
                 entity.getType(),
                 entity.getQuantity(),
                 entity.getDocumentUrl(),
