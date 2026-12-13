@@ -50,19 +50,8 @@ public class OutputMovementService {
             AssignmentEntity assignment = assigmentRepository.findByFolio(dto.folio())
                     .orElseThrow(() -> new AssignmentFolioNotFoundException(DomainErrorType.CONFLICT, dto.folio()));
 
-            String documentName = dto.documentName();
-            byte[] documentBytes = dto.documentBytes();
-
-            MovementEntity.ensurePdfFormat(documentName, documentBytes);
-
             InventoryEntity foundInventory = inventoryRepository.findById(dto.itemId())
                     .orElseThrow(() -> new ItemDoesNotExistException(DomainErrorType.CONFLICT));
-
-            String documentUrl = fileStorage.upload(
-                    documentBytes,
-                    documentName,
-                    MovementEntity.generatePdfPath(dto.itemId())
-            );
 
             if(!foundInventory.hasStockFor(dto.quantity())) {
                 throw new InsufficientStockException();
@@ -72,8 +61,6 @@ public class OutputMovementService {
                     dto.itemId(),
                     assignment.getId(),
                     dto.quantity(),
-                    dto.reason(),
-                    documentUrl,
                     userProvider.getUserId()
             );
 
@@ -103,7 +90,6 @@ public class OutputMovementService {
 
             foundMovement.updateOutput(
                     dto.quantity(),
-                    dto.reason(),
                     userProvider.getUserId()
             );
 

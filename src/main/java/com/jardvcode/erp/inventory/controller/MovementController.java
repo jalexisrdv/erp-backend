@@ -50,13 +50,13 @@ public final class MovementController {
         return ResponseWrapper.ok(MovementDTO.fromEntity(entryMovementService.reject(dto)));
     }
 
-    @PostMapping(value = "/outputs", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ResponseWrapper<MovementDTO>> createOutput(@ModelAttribute OutputMovementRequestDTO dto) {
+    @PostMapping(value = "/outputs")
+    public ResponseEntity<ResponseWrapper<MovementDTO>> createOutput(@RequestBody OutputMovementRequestDTO dto) {
         return ResponseWrapper.ok(MovementDTO.fromEntity(outputMovementService.create(dto)));
     }
 
-    @PutMapping(value = "/outputs", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ResponseWrapper<MovementDTO>> updateOutput(@ModelAttribute OutputMovementRequestDTO dto) {
+    @PutMapping(value = "/outputs")
+    public ResponseEntity<ResponseWrapper<MovementDTO>> updateOutput(@RequestBody OutputMovementRequestDTO dto) {
         return ResponseWrapper.ok(MovementDTO.fromEntity(outputMovementService.update(dto)));
     }
 

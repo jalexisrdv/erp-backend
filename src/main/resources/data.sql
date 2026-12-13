@@ -217,10 +217,10 @@ INSERT INTO inventory (
 (21, 10, 'SEG-TRI-02', 'Kit de Triángulos Reflejantes de Emergencia (3 pzas)', 5, 12, 0, 0, 0, 1);
 
 INSERT INTO inventory_movements (
-    inventory_id, assignment_id, type, quantity, document_url, output_reason, status, created_by, reviewed_by, reviewed_at
+    inventory_id, assignment_id, type, quantity, document_url, status, created_by, reviewed_by, reviewed_at
 ) VALUES
-(16, 1, 'OUTBOUND', 1, NULL, 'Reemplazo de batería descargada en unidad Tractocamión T-102', 'PENDING', 1, NULL, NULL),
-(18, 1, 'OUTBOUND', 2, NULL, 'Cambio de foco delantero izquierdo y derecho unidad Tractocamión T-104', 'PENDING', 1, NULL, NULL),
+(16, 1, 'OUTBOUND', 1, NULL, 'PENDING', 1, NULL, NULL),
+(18, 1, 'OUTBOUND', 2, NULL, 'PENDING', 1, NULL, NULL),
 (1, NULL, 'INBOUND', 350, NULL, NULL, 'APPROVED', 1, 1, NOW()),
 (1, NULL, 'INBOUND', 100, 'https://ejemplo.com', NULL, 'APPROVED', 1, 1, NOW()),
 (2, NULL, 'INBOUND', 60, NULL, NULL, 'APPROVED', 1, 1, NOW()),

@@ -38,9 +38,6 @@ public final class MovementEntity {
     @Column(name = "document_url")
     private String documentUrl;
 
-    @Column(name = "output_reason")
-    private String outputReason;
-
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
     private StatusEnum status;
@@ -131,17 +128,9 @@ public final class MovementEntity {
         reviewedAt = LocalDateTime.now();
     }
 
-    public static MovementEntity createOutput(Long itemId, Long assignmentId, Long quantity, String reason, String documentUrl, Long userId) {
+    public static MovementEntity createOutput(Long itemId, Long assignmentId, Long quantity, Long userId) {
         if(quantity <= 0) {
             throw new InvalidQuantityException();
-        }
-
-        if(reason == null || reason.isEmpty()) {
-            throw new OutputReasonRequiredException();
-        }
-
-        if(documentUrl == null || documentUrl.isBlank()) {
-            throw new DocumentRequiredException();
         }
 
         InventoryEntity item = new InventoryEntity();
@@ -159,8 +148,6 @@ public final class MovementEntity {
         entity.assignment = assignment;
         entity.type = MovementEnum.OUTBOUND;
         entity.quantity = quantity;
-        entity.outputReason = reason;
-        entity.documentUrl = documentUrl;
         entity.status = StatusEnum.PENDING;
         entity.createdBy = user;
         entity.createdAt = LocalDateTime.now();
@@ -168,17 +155,13 @@ public final class MovementEntity {
         return entity;
     }
 
-    public void updateOutput(Long quantity, String reason, Long userId) {
+    public void updateOutput(Long quantity, Long userId) {
         if(status != StatusEnum.PENDING) {
             throw new StatusAlreadyReviewedException();
         }
 
         if(quantity <= 0) {
             throw new InvalidQuantityException();
-        }
-
-        if(reason == null || reason.isEmpty()) {
-            throw new OutputReasonRequiredException();
         }
 
         if(!item.hasStockFor(quantity)) {
@@ -189,7 +172,6 @@ public final class MovementEntity {
         user.setId(userId);
 
         this.quantity = quantity;
-        outputReason = reason;
         updatedBy = user;
         updatedAt = LocalDateTime.now();
     }
@@ -324,14 +306,6 @@ public final class MovementEntity {
 
     public void setDocumentUrl(String documentUrl) {
         this.documentUrl = documentUrl;
-    }
-
-    public String getOutputReason() {
-        return outputReason;
-    }
-
-    public void setOutputReason(String outputReason) {
-        this.outputReason = outputReason;
     }
 
     public UserEntity getCreatedBy() {
